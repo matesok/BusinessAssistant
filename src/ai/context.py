@@ -1,8 +1,8 @@
 import datetime
 from zoneinfo import ZoneInfo
 
-from src.domian.order import OrderDraft
-from src.domian.service.order_service import is_order_complete, detect_missing_fields
+from src.models.order import OrderDraft
+from src.service.order_service import is_order_draft_complete, detect_missing_fields
 
 
 def build_context(order: OrderDraft) -> dict:
@@ -18,7 +18,7 @@ def build_order_context(order: OrderDraft):
         ORDER CONTEXT:
             Active order: false
         """
-    elif not is_order_complete(order):
+    elif not is_order_draft_complete(order):
         missing_fields = "\n".join(
             f"- {field}" for field in detect_missing_fields(order)
         )

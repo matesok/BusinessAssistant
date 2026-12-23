@@ -5,26 +5,30 @@ from langchain_core.tools import tool
 from langgraph.prebuilt import ToolRuntime
 from langgraph.types import Command
 
-from src.domian.order import OrderDraft, OrderState, OrderSummary
-from src.domian.service.menu_service import (
+from src.models.order import OrderDraft, OrderState
+from src.service.menu_service import (
     get_bakery_menu,
     calculate_cake_price
 )
-from src.domian.service.availablity_service import (
+from src.service.availablity_service import (
     check_availability
 )
-from src.domian.service.order_service import update_order, prepare_order_summary, format_order_summary
+from src.service.order_service import prepare_order_summary, format_order_summary, save_order
 
 
 @tool("get_cake_menu")
 def get_cake_menu_tool() -> list[dict]:
-    """Retrieve the bakery's available cake flavors and prices per serving.
+    """
+    Retrieve the current bakery menu, including available
+    cake flavors and prices per serving.
 
-    Use when the customer asks about available flavors,
-    the cake menu, or prices per serving.
+    Use this tool whenever the customer asks about:
+    - Available cake flavors.
+    - The bakery menu or cake selection.
+    - Prices of available cakes.
+    - Whether a specific cake flavor is offered.
 
-    Returns the available flavors and their unit prices in PLN.
-    Does not calculate the total price of an order.
+    This tool is the authoritative source of menu information.
     """
     return [
         item.model_dump(mode="json")
@@ -163,6 +167,46 @@ def prepare_order_summary_tool(runtime: ToolRuntime) -> Command:
     )
 
 
+@tool
+def save_order_for_bakery_approval(runtime: ToolRuntime):
+    """
+    Save the current order for bakery approval.
+
+    Use only when the customer explicitly confirms
+    the latest order summary without requesting changes.
+
+    The order must be in AWAITING_CONFIRMATION state.
+
+    Submitting an order does not guarantee bakery acceptance.
+    """
+    order_state = runtime.state['order_state']
+    if order_state == OrderState.AWAITING_CONFIRMATION:
+        order_summary = runtime.state.get("order_summary")
+        customer_id = runtime.config['configurable']['thread_id']
+        order_id = save_order(customer_id, order_summary)
+        return Command(
+            update={
+                "order_state": OrderState.SUBMITTED,
+                "submitted_order_id": order_id,
+                "messages": [
+                    ToolMessage(
+                        content=f"Order with id: {order_id} submitted successfully.",
+                        tool_call_id=runtime.tool_call_id,
+                    )
+                ]
+            }
+        )
+    return ToolMessage(
+        content="""Order submission failed because the order is not in
+AWAITING_CONFIRMATION state.
+
+If the draft is complete, prepare the order summary.
+Otherwise, collect the missing required details.""",
+        tool_call_id=runtime.tool_call_id,
+        status="error"
+    )
+
+
 def tools():
     return [get_cake_menu_tool, check_availability_tool, calculate_cake_price_tool, update_order_draft_tool,
-            cancel_order_draft_tool, prepare_order_summary_tool]
+            cancel_order_draft_tool, prepare_order_summary_tool, save_order_for_bakery_approval]

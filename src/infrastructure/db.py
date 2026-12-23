@@ -1,14 +1,24 @@
-import sqlite3
-from contextlib import contextmanager
+import os
+
+from dotenv import load_dotenv
+from sqlalchemy import create_engine
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker
+
+load_dotenv()
+
+engine = create_engine(os.getenv("DATABASE_URL"))
+
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+Base = declarative_base()
+
+Base.metadata.create_all(engine)
 
 
-@contextmanager
-def get_connection():
-    conn = sqlite3.connect(
-        database='chatbot.db',
-        check_same_thread=False
-    )
+def get_db():
+    db = SessionLocal()
     try:
-        yield conn
+        yield db
     finally:
-        conn.close()
+        db.close()

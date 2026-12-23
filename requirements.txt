@@ -2,9 +2,14 @@ langchain
 langchain-ollama
 langgraph
 langgraph-checkpoint-sqlite
+langgraph-checkpoint-postgres
+
 pydantic
 pytest
 fastapi
 uvicorn
 dotenv
 requests
+psycopg
+psycopg[binary,pool]
+sqlalchemy

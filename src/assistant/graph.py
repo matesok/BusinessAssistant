@@ -13,7 +13,7 @@ def route_after_tools(state) -> Literal["chatbot", END]:
     for msg in reversed(state["messages"]):
         if not isinstance(msg, ToolMessage):
             break
-        if msg.name in "prepare_order_summary_tool":
+        if msg.name == "prepare_order_summary_tool":
             return END
     return "chatbot"
 
@@ -33,14 +33,15 @@ def get_graph(checkpointer):
             END: END
         }
     )
-    builder.add_conditional_edges(
-        "tools",
-        route_after_tools,
-        {
-            "chatbot": "chatbot",
-            END: END
-        }
-    )
+    builder.add_edge("tools", "chatbot")
+    # builder.add_conditional_edges(
+    #     "tools",
+    #     route_after_tools,
+    #     {
+    #         "chatbot": "chatbot",
+    #         END: END
+    #     }
+    # )
 
 
     graph = builder.compile(checkpointer=checkpointer)

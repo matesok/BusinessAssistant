@@ -3,7 +3,7 @@ from langchain_core.messages import AIMessage, BaseMessage, SystemMessage
 from src.ai.context import build_context
 from src.ai.prompts import SYSTEM_PROMPT
 from src.ai.tools.tools import tools
-from src.domian.order import OrderDraft
+from src.models.order import OrderDraft
 from src.infrastructure.llm import llm
 
 llm = llm.bind_tools(tools=tools())

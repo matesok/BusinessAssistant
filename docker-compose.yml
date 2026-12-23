@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: test1234
+      POSTGRES_DB: bakery_assistant
+    ports:
+      - "5432:5432"
+    volumes:
+      - bakery_pgdata:/var/lib/postgresql/data
+      - ./src/infrastructure/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d bakery_assistant"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  bakery_pgdata:

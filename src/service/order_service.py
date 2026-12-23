@@ -1,10 +1,14 @@
 import datetime
+from uuid import UUID
 
-from src.domian.order import OrderDraft, OrderSummary
-from src.domian.service.menu_service import calculate_cake_price
+from src.entity.entity import Order
+from src.infrastructure.db import get_db, SessionLocal
+from src.models.order import OrderDraft, OrderSummary
+from src.repository.order_repository import OrderRepository
+from src.service.menu_service import calculate_cake_price
 
 
-def update_order(existing_order: OrderDraft, new_order: OrderDraft) -> OrderDraft:
+def update_order_draft(existing_order: OrderDraft, new_order: OrderDraft) -> OrderDraft:
     if new_order is None:
         return OrderDraft()
     existing = existing_order.model_dump(exclude_none=True)
@@ -14,7 +18,7 @@ def update_order(existing_order: OrderDraft, new_order: OrderDraft) -> OrderDraf
     return OrderDraft.model_validate({**existing, **new})
 
 
-def is_order_complete(order: OrderDraft) -> bool:
+def is_order_draft_complete(order: OrderDraft) -> bool:
     return all([
         order.pickup_date,
         order.pickup_time,
@@ -22,6 +26,15 @@ def is_order_complete(order: OrderDraft) -> bool:
         order.flavor,
         order.decoration
     ])
+
+
+def save_order(customer_id: str, order_summary: OrderSummary) -> UUID:
+    order = Order(customer_id=customer_id, order_details=order_summary.order.model_dump_json(),
+                  price=order_summary.pricing.total_price, last_update=datetime.datetime.now())
+    with SessionLocal.begin() as session:
+        repository = OrderRepository(session)
+        saved_order = repository.save(order)
+        return saved_order.id
 
 
 def detect_missing_fields(current_order: OrderDraft) -> list:

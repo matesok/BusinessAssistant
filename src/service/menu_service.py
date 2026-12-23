@@ -1,7 +1,7 @@
 from decimal import Decimal
 
-from src.domian.menu_item import MenuItem
-from src.domian.price_calculation_result import PriceCalculationResult
+from src.models.menu_item import MenuItem
+from src.models.price_calculation_result import PriceCalculationResult
 
 rasberry = MenuItem(flavor="malinowy", price_per_portion=18.0)
 chocolate = MenuItem(flavor="czekoladowy", price_per_portion=20.0)

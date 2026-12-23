@@ -2,7 +2,7 @@ import datetime
 from datetime import date, time
 from zoneinfo import ZoneInfo
 
-from src.domian.availability import AvailabilityResult, Reason
+from src.models.availability import AvailabilityResult, Reason
 
 taken_dates = []
 TZ = ZoneInfo("Europe/Warsaw")

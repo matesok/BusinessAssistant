@@ -4,6 +4,8 @@ import requests
 from dotenv import load_dotenv
 from fastapi import APIRouter, HTTPException, Query, Request
 
+from src.application.conversation_service import invoke_chat
+
 load_dotenv()
 webhook = APIRouter()
 VERIFY_TOKEN = os.getenv("VERIFY_TOKEN")
@@ -34,16 +36,14 @@ async def handle_webhook(request: Request):
                 phone_number_id = value.get("metadata", {}).get("phone_number_id")
                 message_data = value.get("messages", [])
                 for message in message_data:
-                    handle_message(message, phone_number_id)
-
+                    handle_message(message=message, phone_number_id=phone_number_id)
     return {"status": "EVENT_RECEIVED"}
 
 
 def handle_message(message, phone_number_id):
     sender_id = message["from"]
-
-    # Send a simple automated reply
-    send_message(sender_id, "Hey, your bot is up!", phone_number_id)
+    response = invoke_chat(sender_id, message['text']['body'])
+    send_message(sender_id, response, phone_number_id)
 
 
 def send_message(to, message, phone_number_id):

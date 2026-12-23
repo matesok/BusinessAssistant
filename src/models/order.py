@@ -4,8 +4,8 @@ from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
-from src.domian.availability import AvailabilityResult
-from src.domian.price_calculation_result import PriceCalculationResult
+from src.models.availability import AvailabilityResult
+from src.models.price_calculation_result import PriceCalculationResult
 
 
 class OrderDraft(BaseModel):
@@ -41,3 +41,4 @@ class OrderState(StrEnum):
     PENDING_APPROVAL = enum.auto()
     CANCELLED = enum.auto()
     AWAITING_CONFIRMATION = enum.auto()
+    SUBMITTED = enum.auto()

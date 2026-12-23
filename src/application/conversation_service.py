@@ -1,16 +1,21 @@
+import os
+
+from dotenv import load_dotenv
 from langchain_core.messages import HumanMessage
 from langchain_core.runnables import RunnableConfig
-from langgraph.checkpoint.sqlite import SqliteSaver
+from langgraph.checkpoint.postgres import PostgresSaver
 
 from src.assistant.graph import get_graph
-from src.domian.order import OrderDraft
-from src.infrastructure.db import get_connection
+from src.models.order import OrderDraft
+
+load_dotenv()
+DB_URI = os.getenv("DATABASE_URL")
 
 
 def invoke_chat(session_id: str, message: str) -> str:
     config: RunnableConfig = {"configurable": {"thread_id": session_id}}
-    with get_connection() as connection:
-        checkpointer = SqliteSaver(connection)
+    with PostgresSaver.from_conn_string(DB_URI) as checkpointer:
+        checkpointer.setup()
         graph = get_graph(checkpointer)
         result = graph.invoke(
             {

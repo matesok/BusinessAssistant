@@ -1,5 +1,4 @@
-from langchain_core.messages import HumanMessage, AIMessage
-from langgraph.constants import END
+from langchain_core.messages import AIMessage
 
 from src.ai.conversation import interact
 from src.ai.prompts import WELCOME_MESSAGE
@@ -13,24 +12,7 @@ def chatbot_node(state: AssistantState) -> dict:
         }
 
     response = interact(state["messages"], state["current_order"])
-
+    print("CONTENT:", response.content)
+    print("TOOL CALLS:", response.tool_calls)
     return {"messages": [response]}
 
-
-def human_node(state: AssistantState) -> dict:
-    print(f"Assistant: {state['messages'][-1].content}")
-
-    user_input = input("You: ")
-
-    return {
-        "messages": [HumanMessage(content=user_input)]
-    }
-
-
-def maybe_exit_human_node(state: AssistantState) -> str:
-    last_message = state["messages"][-1].content
-
-    if last_message.strip().lower() in {"exit", "quit"}:
-        return END
-
-    return "chatbot"
